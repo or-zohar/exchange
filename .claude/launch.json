@@ -4,8 +4,22 @@
     {
       "name": "astro-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 4321
+    },
+    {
+      "name": "astro-local",
+      "runtimeExecutable": "/private/tmp/claude-501/s/209884811168/scratchpad/node/node-v22.23.5-darwin-arm64/bin/node",
+      "runtimeArgs": [
+        "node_modules/astro/astro.js",
+        "dev",
+        "--port",
+        "4323"
+      ],
+      "port": 4323
     }
   ]
 }
