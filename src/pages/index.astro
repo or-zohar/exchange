@@ -3,9 +3,10 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 import { Image } from 'astro:assets';
 import { siteConfig } from '@config/site';
 import { withBase } from '@utils/url';
-import { getProjects, plainTitle, yearOf, pad } from '@utils/projects';
+import { getProjects, plainTitle, yearOf, pad, rightInset } from '@utils/projects';
 
 const projects = await getProjects();
+const insets = await Promise.all(projects.map(p => rightInset(p.data.cover)));
 
 // Each cover sits at its own place on the 12-column grid, so the page reads as a
 // slow, uneven scroll of images. [first column, number of columns]; the pattern repeats.
@@ -23,7 +24,8 @@ const placements: [number, number][] = [
 
 <BaseLayout title={siteConfig.title} description={siteConfig.description}>
   <section class="intro grid-12">
-    <p class="display">{siteConfig.intro}</p>
+    <h1 class="display">{siteConfig.name} – תיק עבודות</h1>
+    <p class="display muted">{siteConfig.intro}</p>
   </section>
 
   <ol class="covers" role="list">
@@ -44,7 +46,7 @@ const placements: [number, number][] = [
               quality={90}
               loading={i < 2 ? 'eager' : 'lazy'}
             />
-            <p class="caption mono">
+            <p class="caption mono" style={`padding-inline-start: ${(insets[i] * 100).toFixed(2)}%`}>
               <span>{pad(i + 1)}</span>
               <span class="ltr-isolate">{plainTitle(project.data.title)}</span>
               <span class="muted">{yearOf(project.data.credit)}</span>
@@ -58,11 +60,13 @@ const placements: [number, number][] = [
 
 <style>
   .intro {
-    padding-block: 72px 120px;
+    padding-block: 40px 140px;
+    row-gap: 1.2em;
   }
 
+  .intro h1,
   .intro p {
-    grid-column: 1 / span 7;
+    grid-column: 1 / span 8;
   }
 
   .covers {
@@ -75,16 +79,21 @@ const placements: [number, number][] = [
     margin-top: 22vh;
   }
 
+  /* The link shrinks to the drawn image, so the caption's percentage inset is a
+     share of the image width and lands under the book's right edge. */
   .cover {
     display: block;
+    justify-self: start;
+    width: fit-content;
+    max-width: 100%;
   }
 
   .cover img {
-    width: 100%;
+    display: block;
+    width: auto;
     height: auto;
+    max-width: 100%;
     max-height: 88vh;
-    object-fit: contain;
-    object-position: top right;
   }
 
   .caption {
@@ -98,6 +107,7 @@ const placements: [number, number][] = [
       padding-block: 40px 64px;
     }
 
+    .intro h1,
     .intro p,
     .cover {
       grid-column: 1 / -1 !important;

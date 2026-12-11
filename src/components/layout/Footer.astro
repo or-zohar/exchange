@@ -2,39 +2,37 @@
 import { siteConfig } from '@config/site';
 import { withBase } from '@utils/url';
 
+// There is no bar at the top of the site; the way around is here, at the bottom of every page.
 const home = withBase('/');
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isActive = (href: string) => {
-  const target = withBase(href).replace(/\/$/, '');
-  return currentPath === target;
-};
+const isActive = (href: string) => currentPath === withBase(href).replace(/\/$/, '');
 ---
 
-<header class="site-header">
+<footer class="site-footer grid-12 mono">
   <a href={home} class="site-name">{siteConfig.name}</a>
   <nav aria-label="ניווט ראשי">
     <ul role="list">
+      <li><a href={home} aria-current={currentPath === home.replace(/\/$/, '') ? 'page' : undefined}>עבודות</a></li>
       {[...siteConfig.nav.work, ...siteConfig.nav.pages].map(link => (
         <li><a href={withBase(link.href)} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a></li>
       ))}
     </ul>
   </nav>
-</header>
+</footer>
 
 <style>
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: var(--header-h);
-    padding-inline: var(--margin);
-    background: var(--color-bg);
-    border-bottom: 1px solid var(--color-rule);
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
+  .site-footer {
+    padding-block: 24px 40px;
+    align-items: start;
+  }
+
+  .site-name {
+    grid-column: 1 / span 6;
+  }
+
+  nav {
+    grid-column: 7 / span 6;
+    justify-self: end;
   }
 
   nav ul {

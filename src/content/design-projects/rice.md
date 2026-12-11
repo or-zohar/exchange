@@ -1,7 +1,7 @@
 ---
 title: "\"rice.\""
 description: "חוברת משחקית שמלווה צעד אחר צעד בבישול אורז."
-credit: "בהנחיית: דן עוזרי. 2026"
+credit: "בהנחיית דן עוזרי. 2026"
 tags: []
 cover: "../../assets/design-projects/rice/rice-01.jpg"
 featured: true

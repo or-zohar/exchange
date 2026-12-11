@@ -1,7 +1,7 @@
 ---
 title: "Robinson Crusoe new Edition"
 description: "עיצוב עטיפה ועמודים פנימיים למהדורה עברית חדשה של \"רובינזון קרוזו\" מאת דניאל דפו."
-credit: "בהנחיית: סוניה אוליצקי. 2026"
+credit: "בהנחיית סוניה אוליצקי. 2026"
 tags: []
 cover: "../../assets/design-projects/robinson-crusoe-new-edition/robinson-crusoe-new-edition-01.jpg"
 featured: true

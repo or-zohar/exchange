@@ -56,11 +56,10 @@ const descriptionParagraphs = (description ?? '').split('\n').filter(Boolean);
     <header class="project-head grid-12">
       <p class="number mono muted">{pad(index + 1)}</p>
       <h1 class="title ltr-isolate">{plainTitle(title)}</h1>
-      <dl class="meta mono">
-        {credit && (<><dt class="muted">קרדיט</dt><dd>{credit.replace(/\.?\s*\d{4}\s*$/, '')}</dd></>)}
-        {yearOf(credit) && (<><dt class="muted">שנה</dt><dd>{yearOf(credit)}</dd></>)}
-        <dt class="muted">תמונות</dt><dd>{images.length}</dd>
-      </dl>
+      <div class="meta mono">
+        {credit && <p>{credit.replace(/\.?\s*\d{4}\s*$/, '')}</p>}
+        {yearOf(credit) && <p class="muted">{yearOf(credit)}</p>}
+      </div>
     </header>
 
     {rows.map((row, r) => (
@@ -114,21 +113,15 @@ const descriptionParagraphs = (description ?? '').split('\n').filter(Boolean);
     grid-column: 1 / span 6;
     font-family: var(--font-display);
     font-size: var(--text-title);
-    line-height: 1.1;
+    line-height: 1.3;
   }
 
   .meta {
     grid-column: 8 / span 5;
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    column-gap: 24px;
-    row-gap: 4px;
-    margin: 0;
-    padding-top: 6px;
-  }
-
-  .meta dd {
-    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 0.6em;
   }
 
   .row {

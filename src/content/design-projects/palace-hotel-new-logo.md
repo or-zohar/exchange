@@ -1,7 +1,7 @@
 ---
 title: "PALACE hotel rebrand"
 description: "לוגו חדש למלון פאלאס ההיסטורי בירושלים (נוסד ב־1929), ושתי כרזות לאירועים קרובים, כחלק מפרויקט מיתוג מחדש. המיתוג מבקש לחזור לסגנון המקורי ולשמר את האלמנטים שנותרו מהבניין ההיסטורי."
-credit: "בהנחיית: שרון אתגר. 2026"
+credit: "בהנחיית שרון אתגר. 2026"
 tags: []
 cover: "../../assets/design-projects/palace-hotel-new-logo/palace-hotel-new-logo-01.jpg"
 featured: true

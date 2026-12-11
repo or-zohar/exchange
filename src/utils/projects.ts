@@ -33,3 +33,32 @@ export function yearOf(credit?: string): string {
 }
 
 export const pad = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * How far in from the right edge of a cover the book (or object) starts, as a
+ * fraction of the image width. The covers are photographed on black, so this is the
+ * first column from the right that is clearly not black. Lets the caption line up
+ * with the book instead of with the image's black margin.
+ */
+const insetCache = new Map<string, number>();
+export async function rightInset(cover: ImageMetadata): Promise<number> {
+  const path = (cover as ImageMetadata & { fsPath?: string }).fsPath;
+  if (!path) return 0;
+  if (insetCache.has(path)) return insetCache.get(path)!;
+  const sharp = (await import('sharp')).default;
+  const { data, info } = await sharp(path)
+    .resize({ width: 400 })
+    .removeAlpha()
+    .greyscale()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width: w, height: h } = info;
+  let inset = 0;
+  for (let x = w - 1; x >= 0; x--) {
+    let bright = 0;
+    for (let y = 0; y < h; y++) if (data[y * w + x] > 40) bright++;
+    if (bright > h * 0.05) { inset = (w - 1 - x) / w; break; }
+  }
+  insetCache.set(path, inset);
+  return inset;
+}

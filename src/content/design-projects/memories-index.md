@@ -1,7 +1,7 @@
 ---
 title: "\"memories: index\""
 description: "פרויקט בקורס שבועי בבצלאל שעסק בשימור זיכרונות.\nספר של צילומים שצילמתי וחפצים שאספתי במסע במזרח הרחוק."
-credit: "בהנחיית: נויה אנטמן רון. 2025"
+credit: "בהנחיית נויה אנטמן רון. 2025"
 tags: []
 cover: "../../assets/design-projects/memories-index/memories-index-01.jpg"
 featured: true
