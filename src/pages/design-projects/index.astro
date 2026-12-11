@@ -1,0 +1,9 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import ProjectsOverview from '@components/project/ProjectsOverview.astro';
+import { siteConfig } from '@config/site';
+---
+
+<BaseLayout title={`עבודות — ${siteConfig.name}`} description="פרויקטים בעיצוב גרפי.">
+  <ProjectsOverview page="design" />
+</BaseLayout>

@@ -1,0 +1,145 @@
+---
+// Homepage rotating gallery. Add more images to src/assets/gallery/
+// and list them here (in the order they should appear) to expand it.
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import { withBase } from '@utils/url';
+import gallery3 from '@assets/gallery/gallery-3.jpg';
+import gallery4 from '@assets/gallery/gallery-4.jpg';
+import gallery5 from '@assets/gallery/gallery-5.jpg';
+import gallery9 from '@assets/gallery/gallery-9.jpg';
+import gallery13 from '@assets/gallery/gallery-13.jpg';
+import gallery14 from '@assets/gallery/gallery-14.jpg';
+
+// Each photo links to the project it belongs to, opened on that same photo.
+// `asset` is the file name (without extension) of the photo inside the project.
+const entries = [
+  { src: gallery3, collection: 'design-projects', slug: 'deep-blue', asset: 'deep-blue-02' },
+  { src: gallery4, collection: 'design-projects', slug: 'palace-hotel-new-logo', asset: 'palace-hotel-new-logo-01' },
+  { src: gallery9, collection: 'design-projects', slug: 'memories-index', asset: 'memories-index-17' },
+  { src: gallery5, collection: 'design-projects', slug: 'palace-hotel-research', asset: 'palace-hotel-research-01' },
+  { src: gallery13, collection: 'design-projects', slug: 'palace-hotel-new-logo', asset: 'palace-hotel-new-logo-08' },
+  { src: gallery14, collection: 'design-projects', slug: 'palace-hotel-new-logo', asset: 'palace-hotel-new-logo-09' },
+];
+
+// same slide order as the project page: cover (unless hidden), then the images in the body
+const images = await Promise.all(
+  entries.map(async ({ src, collection, slug, asset }) => {
+    const project = await getEntry(collection as 'photo-projects' | 'design-projects', slug);
+    const files = [
+      ...(project?.data.hideCoverOnDetail ? [] : [project?.data.cover.src ?? '']),
+      ...Array.from((project?.body ?? '').matchAll(/!\[[^\]]*\]\(([^)]+)\)/g), m => m[1]),
+    ];
+    const slide = files.findIndex(file => file.includes(`${asset}.`));
+    const query = slide > 0 ? `?image=${slide + 1}` : '';
+    return { src, href: withBase(`/${collection}/${slug}/${query}`) };
+  }),
+);
+---
+
+<div class="gallery" data-gallery>
+  {images.map(({ src, href }, i) => (
+    <Image
+      src={src}
+      alt=""
+      widths={[400, 800, 1200, 1600]}
+      sizes="(max-width: 640px) 90vw, 720px"
+      quality={100}
+      loading={i === 0 ? 'eager' : 'lazy'}
+      class="gallery-image"
+      data-active={i === 0}
+      data-href={href}
+    />
+  ))}
+  <button type="button" class="gallery-zone gallery-prev" aria-label="התמונה הקודמת"></button>
+  <a class="gallery-zone gallery-open" href={images[0].href} aria-label="פתיחת הפרויקט"></a>
+  <button type="button" class="gallery-zone gallery-next" aria-label="התמונה הבאה"></button>
+</div>
+
+<style>
+  .gallery {
+    position: relative;
+    width: 100%;
+    max-width: 720px;
+    aspect-ratio: 4 / 3;
+    margin-inline: auto;
+  }
+
+  .gallery-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+
+  .gallery-image[data-active="true"] {
+    opacity: 1;
+  }
+
+  .gallery-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 30%;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  /* right-to-left: "previous" is on the right, "next" on the left */
+  .gallery-prev {
+    inset-inline-start: 0;
+    cursor: e-resize;
+  }
+
+  .gallery-next {
+    inset-inline-end: 0;
+    cursor: w-resize;
+  }
+
+  .gallery-open {
+    inset-inline-start: 30%;
+    width: 40%;
+  }
+</style>
+
+<script>
+  const galleries = document.querySelectorAll<HTMLElement>('[data-gallery]');
+
+  galleries.forEach(gallery => {
+    const images = Array.from(gallery.querySelectorAll<HTMLElement>('.gallery-image'));
+    if (images.length < 2) return;
+
+    const open = gallery.querySelector<HTMLAnchorElement>('.gallery-open');
+    let current = 0;
+    let timer: ReturnType<typeof setInterval>;
+
+    const show = (index: number) => {
+      images[current].dataset.active = 'false';
+      current = (index + images.length) % images.length;
+      images[current].dataset.active = 'true';
+      if (open) open.href = images[current].dataset.href ?? open.href;
+    };
+
+    const restart = () => {
+      clearInterval(timer);
+      timer = setInterval(() => show(current + 1), 4000);
+    };
+
+    gallery.querySelector('.gallery-prev')?.addEventListener('click', () => {
+      show(current - 1);
+      restart();
+    });
+
+    gallery.querySelector('.gallery-next')?.addEventListener('click', () => {
+      show(current + 1);
+      restart();
+    });
+
+    restart();
+  });
+</script>
