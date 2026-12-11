@@ -6,6 +6,7 @@ export const siteConfig = {
   tagline: 'תיק עבודות',
   title: 'אור זהר ויצמן — תיק עבודות',
   description: 'תיק עבודות בעיצוב גרפי וצילום.',
+  intro: 'תיק עבודות בעיצוב גרפי ובצילום. המחלקה לתקשורת חזותית, בצלאל, אקדמיה לאמנות ועיצוב, ירושלים.',
   url: 'https://or-zohar.github.io/exchange',
 
   // Navigation, grouped to match the header layout (work links, then page links).
@@ -13,7 +14,7 @@ export const siteConfig = {
   // and restore src/pages/photo-projects from the main site.
   nav: {
     work: [
-      { label: 'עבודות', href: '/design-projects' },
+      { label: 'אינדקס', href: '/design-projects' },
     ],
     pages: [
       { label: 'אודות', href: '/info' },

@@ -1,84 +1,228 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-import ProjectMediaGallery from '@components/project/ProjectMediaGallery.astro';
-import ProjectIndex from '@components/project/ProjectIndex.astro';
-import type { Slide } from '@components/project/media';
-import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { withBase } from '@utils/url';
+import { getProjects, projectImages, plainTitle, yearOf, pad, type Project } from '@utils/projects';
 
 interface Props {
-  project: CollectionEntry<'photo-projects'> | CollectionEntry<'design-projects'>;
+  project: Project;
 }
 
 const { project } = Astro.props;
-const { title, description, credit, cover, hideCoverOnDetail } = project.data;
-const basePath = `/${project.collection}`;
+const { title, description, credit } = project.data;
 
-const localImages = import.meta.glob<{ default: ImageMetadata }>('/src/assets/**/*.jpg', { eager: true });
+const all = await getProjects();
+const index = all.findIndex(p => p.id === project.id);
+const next = all[(index + 1) % all.length];
 
-function resolveImage(relPath: string): ImageMetadata | undefined {
-  const match = relPath.match(/assets\/(.+)$/);
-  return match ? localImages[`/src/assets/${match[1]}`]?.default : undefined;
-}
+const images = projectImages(project);
 
-const slides: Slide[] = [];
-if (!hideCoverOnDetail) {
-  slides.push({ type: 'image', src: cover, alt: title });
-}
+// The images run down the page in rows of different shapes on the 12-column grid.
+// A "pair" row puts two images side by side. The pattern repeats until the images run out.
+type Row = { kind: 'single'; start: number; span: number } | { kind: 'pair' };
+const pattern: Row[] = [
+  { kind: 'single', start: 1, span: 12 },
+  { kind: 'pair' },
+  { kind: 'single', start: 3, span: 8 },
+  { kind: 'single', start: 1, span: 7 },
+  { kind: 'pair' },
+  { kind: 'single', start: 6, span: 7 },
+];
 
-type BodyMatch = { index: number; type: 'image'; src: string } | { index: number; type: 'video'; src: string; poster: string };
-const body = project.body ?? '';
-const matches: BodyMatch[] = [];
-
-for (const m of body.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) {
-  matches.push({ index: m.index ?? 0, type: 'image', src: m[1] });
-}
-for (const m of body.matchAll(/<video[^>]*\bsrc="([^"]+)"[^>]*\bposter="([^"]+)"[^>]*>/g)) {
-  matches.push({ index: m.index ?? 0, type: 'video', src: m[1], poster: m[2] });
-}
-matches.sort((a, b) => a.index - b.index);
-
-for (const m of matches) {
-  if (m.type === 'image') {
-    const resolved = resolveImage(m.src);
-    if (resolved) slides.push({ type: 'image', src: resolved, alt: title });
-  } else {
-    slides.push({ type: 'video', src: m.src, poster: m.poster });
+type Placed = { img: ImageMetadata; start: number; span: number };
+const rows: Placed[][] = [];
+let i = 0;
+let p = 0;
+while (i < images.length) {
+  const row = pattern[p % pattern.length];
+  p++;
+  if (row.kind === 'pair' && i + 1 < images.length) {
+    rows.push([
+      { img: images[i], start: 1, span: 6 },
+      { img: images[i + 1], start: 7, span: 6 },
+    ]);
+    i += 2;
+  } else if (row.kind === 'single') {
+    rows.push([{ img: images[i], start: row.start, span: row.span }]);
+    i++;
   }
 }
-const videoOnly = slides.length > 0 && slides.every(slide => slide.type === 'video');
+
+const descriptionParagraphs = (description ?? '').split('\n').filter(Boolean);
 ---
 
-<BaseLayout
-  title={`${title} — תיק עבודות`}
-  description={description}
-  projectTitle={title}
-  projectDescription={description}
-  projectCredit={credit}
-  backHref={basePath}
-  hideIndex={videoOnly}
->
-  <div class="hero" data-hero>
-    <ProjectMediaGallery slides={slides} />
-  </div>
-  {!videoOnly && <ProjectIndex slides={slides} />}
+<BaseLayout title={`${plainTitle(title)} — אור זהר ויצמן`} description={description ?? ''}>
+  <article>
+    <header class="project-head grid-12">
+      <p class="number mono muted">{pad(index + 1)}</p>
+      <h1 class="title ltr-isolate">{plainTitle(title)}</h1>
+      <dl class="meta mono">
+        {credit && (<><dt class="muted">קרדיט</dt><dd>{credit.replace(/\.?\s*\d{4}\s*$/, '')}</dd></>)}
+        {yearOf(credit) && (<><dt class="muted">שנה</dt><dd>{yearOf(credit)}</dd></>)}
+        <dt class="muted">תמונות</dt><dd>{images.length}</dd>
+      </dl>
+    </header>
+
+    {rows.map((row, r) => (
+      <>
+        <div class:list={['row grid-12', { pair: row.length === 2 }]}>
+          {row.map(({ img, start, span }, j) => (
+            <figure style={`grid-column: ${start} / span ${span}`}>
+              <Image
+                src={img}
+                alt={plainTitle(title)}
+                widths={img.width > 2400 ? [600, 900, 1200, 1800, 2400, 3200] : [600, 900, 1200, 1800]}
+                sizes={`(max-width: 700px) 100vw, ${Math.round((span / 12) * 100)}vw`}
+                quality={90}
+                loading={r === 0 ? 'eager' : 'lazy'}
+              />
+            </figure>
+          ))}
+        </div>
+        {r === 0 && descriptionParagraphs.length > 0 && (
+          <section class="description grid-12">
+            <div class="display">
+              {descriptionParagraphs.map(text => <p>{text}</p>)}
+            </div>
+          </section>
+        )}
+      </>
+    ))}
+
+    <nav class="next grid-12 mono" aria-label="פרויקט הבא">
+      <a href={withBase('/')}>כל העבודות</a>
+      <a class="next-link" href={withBase(`/design-projects/${next.slug}/`)}>
+        <span class="muted">הבא</span>
+        <span class="display ltr-isolate">{plainTitle(next.data.title)}</span>
+      </a>
+    </nav>
+  </article>
 </BaseLayout>
 
 <style>
-  :global(main) {
+  .project-head {
+    padding-block: 56px 72px;
+    row-gap: 12px;
+    align-items: start;
+  }
+
+  .number {
+    grid-column: 1 / -1;
+  }
+
+  .title {
+    grid-column: 1 / span 6;
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    line-height: 1.1;
+  }
+
+  .meta {
+    grid-column: 8 / span 5;
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: 24px;
+    row-gap: 4px;
+    margin: 0;
+    padding-top: 6px;
+  }
+
+  .meta dd {
+    margin: 0;
+  }
+
+  .row {
+    align-items: end;
+  }
+
+  .row + .row,
+  .description + .row {
+    margin-top: 16px;
+  }
+
+  .row:not(.pair) + .row:not(.pair) {
+    margin-top: 14vh;
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  figure img {
+    width: 100%;
+    height: auto;
+    max-height: 92vh;
+    object-fit: contain;
+    object-position: bottom right;
+  }
+
+  .description {
+    padding-block: 96px;
+  }
+
+  .description .display {
+    grid-column: 4 / span 7;
     display: flex;
     flex-direction: column;
+    gap: 0.8em;
   }
 
-  .hero {
-    flex: 1;
+  .next {
+    margin-top: 160px;
+    padding-block: 24px 96px;
+    border-top: 1px solid var(--color-rule);
+    align-items: start;
+  }
+
+  .next > a:first-child {
+    grid-column: 1 / span 4;
+  }
+
+  .next-link {
+    grid-column: 7 / span 6;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    /* the sticky header takes space above; offset it so media is centred on the whole viewport */
-    padding-bottom: var(--header-h, 3.6rem);
+    flex-direction: column;
+    gap: 6px;
   }
 
-  .hero[hidden] {
-    display: none;
+  @media (max-width: 700px) {
+    .project-head {
+      padding-block: 32px 40px;
+    }
+
+    .title,
+    .meta,
+    figure,
+    .description .display,
+    .next > a:first-child,
+    .next-link {
+      grid-column: 1 / -1 !important;
+    }
+
+    .meta {
+      padding-top: 8px;
+    }
+
+    .row.pair {
+      row-gap: 16px;
+    }
+
+    .row:not(.pair) + .row:not(.pair) {
+      margin-top: 48px;
+    }
+
+    .row + .row,
+    .description + .row {
+      margin-top: 16px;
+    }
+
+    .description {
+      padding-block: 48px;
+    }
+
+    .next {
+      margin-top: 96px;
+      row-gap: 32px;
+    }
   }
 </style>

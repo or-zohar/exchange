@@ -2,53 +2,23 @@
 import { siteConfig } from '@config/site';
 import { withBase } from '@utils/url';
 
-interface Props {
-  projectTitle?: string;
-  projectDescription?: string;
-  projectCredit?: string;
-  backHref?: string;
-  hideIndex?: boolean;
-}
-
-const { projectTitle, projectCredit, backHref, hideIndex } = Astro.props;
-const projectDescription = Astro.props.projectDescription?.replaceAll('{mobile-break}', ' ');
-
 const home = withBase('/');
-const year = new Date().getFullYear();
-
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) => {
-  const target = withBase(href.split('#')[0]).replace(/\/$/, '');
-  return currentPath === target || currentPath.startsWith(`${target}/`);
+  const target = withBase(href).replace(/\/$/, '');
+  return currentPath === target;
 };
 ---
 
 <header class="site-header">
-  <div class="header-inner">
-    {projectTitle ? (
-      <div class="project-id">
-        <p class="project-title">{projectTitle}</p>
-        {projectDescription && <p class="project-description">{projectDescription}</p>}
-        {projectCredit && <p class="project-credit">{projectCredit}</p>}
-      </div>
-    ) : (
-      <a href={home} class="site-name">&copy; {year}, {siteConfig.name}</a>
-    )}
-    <nav class="site-nav" aria-label="Main navigation">
-      <ul role="list">
-        {backHref ? (
-          <>
-            {projectTitle && !hideIndex && <li><a href="#index" data-index-toggle aria-pressed="false">אינדקס</a></li>}
-            <li><a href={withBase(backHref)} data-back>חזרה</a></li>
-          </>
-        ) : (
-          [...siteConfig.nav.work, ...siteConfig.nav.pages].map(link => (
-            <li><a href={withBase(link.href)} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a></li>
-          ))
-        )}
-      </ul>
-    </nav>
-  </div>
+  <a href={home} class="site-name">{siteConfig.name}</a>
+  <nav aria-label="ניווט ראשי">
+    <ul role="list">
+      {[...siteConfig.nav.work, ...siteConfig.nav.pages].map(link => (
+        <li><a href={withBase(link.href)} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a></li>
+      ))}
+    </ul>
+  </nav>
 </header>
 
 <style>
@@ -56,144 +26,26 @@ const isActive = (href: string) => {
     position: sticky;
     top: 0;
     z-index: 50;
-    background: var(--color-bg);
-  }
-
-  .header-inner {
-    position: relative;
-    padding: var(--space-md) var(--space-lg);
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    column-gap: var(--space-md);
+    height: var(--header-h);
+    padding-inline: var(--margin);
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
   }
 
-  .site-name {
-    font-size: 1rem;
-    color: var(--color-text);
-    text-transform: uppercase;
-  }
-
-  .project-id {
-    position: absolute;
-    top: var(--space-md);
-    inset-inline-start: var(--space-lg);
-    width: calc(100% / 3 - var(--space-lg));
-    z-index: 1;
-  }
-
-  .project-title,
-  .project-description,
-  .project-credit {
-    font-size: 16px;
-    color: var(--color-text);
-    margin: 0;
-  }
-
-  :global(html[data-index-open]) .project-description,
-  :global(html[data-index-open]) .project-credit {
-    display: none;
-  }
-
-  .project-description {
-    white-space: pre-line;
-    opacity: 0.6;
-    margin-top: var(--space-md);
-  }
-
-  /* same gap under the description as between the title and the description */
-  .project-credit {
-    opacity: 0.6;
-    margin-top: var(--space-md);
-  }
-
-  .site-nav {
-    margin-inline-start: auto;
-  }
-
-  .site-nav ul {
+  nav ul {
     display: flex;
-    gap: calc(var(--space-lg) * 0.7);
+    gap: 24px;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
-  .site-nav a[aria-current="page"],
-  .site-nav a[aria-pressed="true"] {
-    opacity: 0.6;
-  }
-
-  @media (max-width: 640px) {
-    .header-inner {
-      flex-direction: column;
-      align-items: center;
-      row-gap: var(--space-sm);
-      padding-inline: var(--space-md);
-      text-align: center;
-    }
-
-    .project-id {
-      position: static;
-      width: auto;
-      align-self: stretch;
-    }
-
-    .project-title,
-    .project-description,
-    .project-credit {
-      font-size: 0.875rem;
-    }
-
-    /* phone: the title stays centred, the description (and the credit under it) aligns to the start (right in Hebrew) */
-    .project-description,
-    .project-credit {
-      text-align: start;
-    }
-
-    .site-nav ul {
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: calc(var(--space-md) * 0.7);
-    }
-
-    .site-name {
-      font-size: 0.875rem;
-    }
-
-    /* phone: the links (the main links, or אינדקס / חזרה) sit at the bottom
-       of the screen, in the same size as the site name */
-    .site-nav {
-      position: fixed;
-      margin-inline-start: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 50;
-      padding: var(--space-md) var(--space-md) calc(var(--space-md) + env(safe-area-inset-bottom, 0px));
-      background: var(--color-bg);
-    }
-
-    .site-nav a {
-      font-size: 0.875rem;
-    }
+  a[aria-current="page"] {
+    color: var(--color-muted);
   }
 </style>
-
-<script>
-  const header = document.querySelector<HTMLElement>('.site-header');
-  const syncHeaderHeight = () => {
-    if (header) document.documentElement.style.setProperty('--header-h', `${header.offsetHeight}px`);
-  };
-  syncHeaderHeight();
-  window.addEventListener('resize', syncHeaderHeight);
-
-  document.querySelectorAll<HTMLAnchorElement>('[data-back]').forEach(link => {
-    link.addEventListener('click', event => {
-      if (window.history.length > 1) {
-        event.preventDefault();
-        window.history.back();
-      }
-    });
-  });
-</script>

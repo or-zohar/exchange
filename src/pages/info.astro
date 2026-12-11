@@ -5,94 +5,90 @@ import { siteConfig } from '@config/site';
 import infoPhoto from '../assets/pages/info/info-photo.jpg';
 ---
 
-<BaseLayout title={`אודות — ${siteConfig.name}`} description={`אודות ויצירת קשר — ${siteConfig.name}`} backHref="/">
-  <section class="info">
-    <p class="info-text">
-      צילום אנלוגי ולימודי תקשורת חזותית בבצלאל, אקדמיה לאמנות ועיצוב,
-      מתוך זיקה חזקה לתרבות ולאמנות.<br />
-      התמקדות בדפוס, טיפוגרפיה, מיתוג וארט דיירקשן, וחיבור בין צילום
-      לעיצוב. משיכה לסיפור סיפורים, ליצירה בשדות התרבות ולערעור על
-      תפיסות חברתיות.
-    </p>
-    <Image class="info-photo" src={infoPhoto} alt="" widths={[280, 420]} sizes="140px" quality={100} />
-    <ul class="contact-list" role="list">
+<BaseLayout title={`אודות — ${siteConfig.name}`} description={`אודות ויצירת קשר — ${siteConfig.name}`}>
+  <section class="info grid-12">
+    <div class="text display">
+      <p>
+        צילום אנלוגי ולימודי תקשורת חזותית בבצלאל, אקדמיה לאמנות ועיצוב,
+        מתוך זיקה חזקה לתרבות ולאמנות.
+      </p>
+      <p>
+        התמקדות בדפוס, טיפוגרפיה, מיתוג וארט דיירקשן, וחיבור בין צילום
+        לעיצוב. משיכה לסיפור סיפורים, ליצירה בשדות התרבות ולערעור על
+        תפיסות חברתיות.
+      </p>
+    </div>
+
+    <Image class="photo" src={infoPhoto} alt={siteConfig.name} widths={[320, 640]} sizes="(max-width: 700px) 50vw, 16vw" quality={90} />
+
+    <dl class="contact mono">
       {siteConfig.social.map(link => (
-        <li><a href={link.href} target={link.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">{link.label}</a></li>
+        <>
+          <dt class="muted">{link.label}</dt>
+          <dd>
+            <a href={link.href} target={link.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" dir="ltr">
+              {link.href.replace(/^mailto:/, '').replace(/^https:\/\/www\.instagram\.com\/([^/]+)\/?$/, '@$1')}
+            </a>
+          </dd>
+        </>
       ))}
-    </ul>
+    </dl>
   </section>
 </BaseLayout>
 
 <style>
-  :global(main) {
-    display: flex;
-    flex-direction: column;
-  }
-
   .info {
-    flex: 1;
+    padding-block: 72px 160px;
+    row-gap: 72px;
+    align-items: start;
+  }
+
+  .text {
+    grid-column: 1 / span 7;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    text-align: start;
-    padding: 10px var(--space-lg) var(--space-2xl);
+    gap: 0.8em;
   }
 
-  .info-text {
-    max-width: 60ch;
-  }
-
-  .info-photo {
-    display: block;
-    align-self: flex-start;
-    width: 140px;
+  .photo {
+    grid-column: 10 / span 2;
+    width: 100%;
     height: auto;
-    margin-top: calc(var(--space-md) + 20px);
   }
 
-  .contact-list {
-    list-style: none;
-    margin: calc(var(--space-md) + 20px) 0 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: calc(var(--space-md) + 10px);
+  .contact {
+    grid-column: 1 / span 6;
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: 24px;
+    row-gap: 4px;
+    margin: 0;
   }
 
-  .contact-list li {
-    text-transform: uppercase;
+  .contact dd {
+    margin: 0;
   }
 
-  .contact-list :global(.email-reveal) {
-    text-transform: none;
+  .contact a {
+    unicode-bidi: isolate;
   }
 
-  @media (max-width: 640px) {
-    .info-photo {
-      width: 110px;
-    }
-
+  @media (max-width: 700px) {
     .info {
-      padding-inline: 24px;
+      padding-block: 40px 96px;
+      row-gap: 40px;
     }
 
-    .info-text {
-      max-width: 48ch;
+    .text {
+      grid-column: 1 / -1;
+    }
+
+    .photo {
+      grid-column: 1 / span 6;
+    }
+
+    .contact {
+      grid-column: 1 / -1;
     }
   }
 </style>
-
-<script>
-  // EMAIL reveals the address next to the button instead of opening the mail app
-  document.querySelectorAll<HTMLAnchorElement>('.contact-list a[href^="mailto:"]').forEach(link => {
-    link.addEventListener('click', event => {
-      event.preventDefault();
-      if (link.parentElement?.querySelector('.email-reveal')) return;
-      const reveal = document.createElement('span');
-      reveal.className = 'email-reveal';
-      reveal.textContent = ` - ${link.href.replace('mailto:', '')}`;
-      link.after(reveal);
-    });
-  });
-</script>
