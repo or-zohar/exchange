@@ -16,9 +16,10 @@ const projects = await getProjects();
        title is, the portrait under it, and the ID number where the course line is. -->
   <header class="intro grid-12">
     <p class="number mono muted" aria-hidden="true">&nbsp;</p>
-    <h1 class="title">{siteConfig.name} – תיק עבודות</h1>
+    <h1 class="title">תיק עבודות – {siteConfig.name}</h1>
     <div class="meta mono">
-      <p>325742872</p>
+      <p>ת.ז: 325742872</p>
+      <p class="muted">2027</p>
     </div>
     <Image class="portrait" src={portrait} alt={siteConfig.name} widths={[120, 240, 360]} sizes="120px" loading="eager" />
   </header>
@@ -53,10 +54,10 @@ const projects = await getProjects();
 </BaseLayout>
 
 <style>
-  /* Same measurements as .project-head in ProjectLayout. The empty first line stands
+  /* Placed like .project-head in ProjectLayout (more room before the first project). The empty first line stands
      in for a project's number, so the name sits at the same height as a title. */
   .intro {
-    padding-block: 56px 72px;
+    padding-block: 56px 120px;
     row-gap: 12px;
     align-items: start;
   }
@@ -86,6 +87,7 @@ const projects = await getProjects();
   .intro :global(.portrait) {
     grid-column: 1 / -1;
     grid-row: 3;
+    margin-top: 16px;
     width: 120px;
     height: auto;
   }
@@ -114,7 +116,7 @@ const projects = await getProjects();
 
   @media (max-width: 700px) {
     .intro {
-      padding-block: 32px 40px;
+      padding-block: 32px 64px;
     }
 
     .intro .meta {
