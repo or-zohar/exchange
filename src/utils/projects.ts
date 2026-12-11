@@ -56,17 +56,20 @@ export async function contentBox(img: ImageMetadata): Promise<ContentBox> {
     .raw()
     .toBuffer({ resolveWithObject: true });
   const { width: w, height: h } = info;
-  // A row or column counts as background only if it is truly black: practically no
-  // pixel in it rises above 24/255. Dark areas inside a poster or photo are never
+  // A row or column counts as background only if it is truly black: fewer than three
+  // pixels in it rise above 24/255. Dark areas inside a poster or photo are never
   // pure enough to be taken for margin.
   const lit = (v: number) => v > 24;
-  const rowLit = (y: number) => { let n = 0; for (let x = 0; x < w; x++) if (lit(data[y * w + x])) n++; return n > w * 0.005; };
-  const colLit = (x: number) => { let n = 0; for (let y = 0; y < h; y++) if (lit(data[y * w + x])) n++; return n > h * 0.005; };
+  const rowLit = (y: number) => { let n = 0; for (let x = 0; x < w; x++) if (lit(data[y * w + x])) n++; return n >= 3; };
+  const colLit = (x: number) => { let n = 0; for (let y = 0; y < h; y++) if (lit(data[y * w + x])) n++; return n >= 3; };
   let t = 0; while (t < h - 1 && !rowLit(t)) t++;
   let b = h - 1; while (b > t && !rowLit(b)) b--;
   let l = 0; while (l < w - 1 && !colLit(l)) l++;
   let r = w - 1; while (r > l && !colLit(r)) r--;
-  const keep = (v: number) => (v < 0.01 ? 0 : v);
+  // A little black is kept around the content (0.6% of the side) so a thin tip or a
+  // soft edge is never shaved off. Margins that end up under 1% are not cropped.
+  const PAD = 0.006;
+  const keep = (v: number) => (v - PAD < 0.01 ? 0 : v - PAD);
   const box = { top: keep(t / h), bottom: keep((h - 1 - b) / h), left: keep(l / w), right: keep((w - 1 - r) / w) };
   boxCache.set(path, box);
   return box;
