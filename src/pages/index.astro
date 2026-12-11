@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { Image } from 'astro:assets';
+import portrait from '../assets/home/portrait.png';
 import { siteConfig } from '@config/site';
 import { withBase } from '@utils/url';
-import { getProjects, plainTitle, yearOf, pad, rightInset } from '@utils/projects';
+import { getProjects, plainTitle, yearOf, pad, bookInsets } from '@utils/projects';
 
 const projects = await getProjects();
-const insets = await Promise.all(projects.map(p => rightInset(p.data.cover)));
+const insets = await Promise.all(projects.map(p => bookInsets(p.data.cover)));
 
 // Each cover sits at its own place on the 12-column grid, so the page reads as a
 // slow, uneven scroll of images. [first column, number of columns]; the pattern repeats.
@@ -25,7 +26,7 @@ const placements: [number, number][] = [
 <BaseLayout title={siteConfig.title} description={siteConfig.description}>
   <section class="intro grid-12">
     <h1 class="display">{siteConfig.name} – תיק עבודות</h1>
-    <p class="display muted">{siteConfig.intro}</p>
+    <Image class="portrait" src={portrait} alt={siteConfig.name} widths={[120, 240, 360]} sizes="120px" loading="eager" />
   </section>
 
   <ol class="covers" role="list">
@@ -46,7 +47,7 @@ const placements: [number, number][] = [
               quality={90}
               loading={i < 2 ? 'eager' : 'lazy'}
             />
-            <p class="caption mono" style={`padding-inline-start: ${(insets[i] * 100).toFixed(2)}%`}>
+            <p class="caption mono" style={`padding-inline-start: ${(insets[i].right * 100).toFixed(2)}%; margin-top: calc(var(--caption-gap) - ${(insets[i].bottom * 100).toFixed(2)}%)`}>
               <span>{pad(i + 1)}</span>
               <span class="ltr-isolate">{plainTitle(project.data.title)}</span>
               <span class="muted">{yearOf(project.data.credit)}</span>
@@ -64,9 +65,14 @@ const placements: [number, number][] = [
     row-gap: 1.2em;
   }
 
-  .intro h1,
-  .intro p {
+  .intro h1 {
     grid-column: 1 / span 8;
+  }
+
+  .intro :global(.portrait) {
+    grid-column: 1 / -1;
+    width: 120px;
+    height: auto;
   }
 
   .covers {
@@ -96,10 +102,13 @@ const placements: [number, number][] = [
     max-height: 88vh;
   }
 
+  /* Same distance from the bottom of every book page; the inline margin pulls the
+     caption up over the photo's black margin, to just under the page. */
   .caption {
+    --caption-gap: 12px;
+    position: relative;
     display: flex;
     gap: 16px;
-    margin-top: 8px;
   }
 
   @media (max-width: 700px) {
@@ -108,7 +117,6 @@ const placements: [number, number][] = [
     }
 
     .intro h1,
-    .intro p,
     .cover {
       grid-column: 1 / -1 !important;
     }
