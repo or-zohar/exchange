@@ -1,8 +1,8 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-import { Image } from 'astro:assets';
+import CroppedImage from '@components/CroppedImage.astro';
 import { withBase } from '@utils/url';
-import { getProjects, projectImages, plainTitle, yearOf, pad, type Project } from '@utils/projects';
+import { getProjects, projectImages, plainTitle, yearOf, pad, contentBox, contentRatio, type Project } from '@utils/projects';
 
 interface Props {
   project: Project;
@@ -48,6 +48,17 @@ while (i < images.length) {
   }
 }
 
+// Proportions of what is visible in each image (black margins cropped). A pair row
+// splits its width in these proportions, so both images come out exactly the same
+// height: their top and bottom edges line up.
+const ratios = new Map<ImageMetadata, number>();
+for (const img of images) ratios.set(img, contentRatio(img, await contentBox(img)));
+const pairStyle = (row: Placed[]) => {
+  const sum = row.reduce((t, { img }) => t + ratios.get(img)!, 0);
+  // Never taller than 92vh: cap the row width at that height's width.
+  return `max-width: calc(92vh * ${sum.toFixed(5)} + var(--gutter) + 2 * var(--margin))`;
+};
+
 const descriptionParagraphs = (description ?? '').split('\n').filter(Boolean);
 ---
 
@@ -64,20 +75,36 @@ const descriptionParagraphs = (description ?? '').split('\n').filter(Boolean);
 
     {rows.map((row, r) => (
       <>
-        <div class:list={['row grid-12', { pair: row.length === 2 }]}>
-          {row.map(({ img, start, span }, j) => (
-            <figure style={`grid-column: ${start} / span ${span}`}>
-              <Image
-                src={img}
-                alt={plainTitle(title)}
-                widths={img.width > 2400 ? [600, 900, 1200, 1800, 2400, 3200] : [600, 900, 1200, 1800]}
-                sizes={`(max-width: 700px) 100vw, ${Math.round((span / 12) * 100)}vw`}
-                quality={90}
-                loading={r === 0 ? 'eager' : 'lazy'}
-              />
-            </figure>
-          ))}
-        </div>
+        {row.length === 2 ? (
+          <div class="row pair" style={pairStyle(row)}>
+            {row.map(({ img }) => (
+              <figure style={`flex-grow: ${ratios.get(img)!.toFixed(5)}`}>
+                <CroppedImage
+                  src={img}
+                  alt={plainTitle(title)}
+                  widths={img.width > 2400 ? [600, 900, 1200, 1800, 2400, 3200] : [600, 900, 1200, 1800]}
+                  sizes="(max-width: 700px) 100vw, 50vw"
+                  loading={r === 0 ? 'eager' : 'lazy'}
+                  maxHeight="1000vh"
+                />
+              </figure>
+            ))}
+          </div>
+        ) : (
+          <div class="row grid-12">
+            {row.map(({ img, start, span }) => (
+              <figure style={`grid-column: ${start} / span ${span}`}>
+                <CroppedImage
+                  src={img}
+                  alt={plainTitle(title)}
+                  widths={img.width > 2400 ? [600, 900, 1200, 1800, 2400, 3200] : [600, 900, 1200, 1800]}
+                  sizes={`(max-width: 700px) 100vw, ${Math.round((span / 12) * 100)}vw`}
+                  loading={r === 0 ? 'eager' : 'lazy'}
+                />
+              </figure>
+            ))}
+          </div>
+        )}
         {r === 0 && descriptionParagraphs.length > 0 && (
           <section class="description grid-12">
             <div class="display">
@@ -124,8 +151,16 @@ const descriptionParagraphs = (description ?? '').split('\n').filter(Boolean);
     padding-top: 0.6em;
   }
 
-  .row {
-    align-items: end;
+  .row.pair {
+    display: flex;
+    gap: var(--gutter);
+    padding-inline: var(--margin);
+    align-items: flex-start;
+  }
+
+  .row.pair figure {
+    flex-basis: 0;
+    min-width: 0;
   }
 
   .row + .row,
@@ -141,13 +176,6 @@ const descriptionParagraphs = (description ?? '').split('\n').filter(Boolean);
     margin: 0;
   }
 
-  figure img {
-    width: 100%;
-    height: auto;
-    max-height: 92vh;
-    object-fit: contain;
-    object-position: bottom right;
-  }
 
   .description {
     padding-block: 96px;
@@ -197,7 +225,12 @@ const descriptionParagraphs = (description ?? '').split('\n').filter(Boolean);
     }
 
     .row.pair {
-      row-gap: 16px;
+      flex-direction: column;
+      max-width: none !important;
+    }
+
+    .row.pair figure {
+      flex: none !important;
     }
 
     .row:not(.pair) + .row:not(.pair) {

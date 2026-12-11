@@ -1,0 +1,45 @@
+---
+// Shows only the visible part of an image (its black margins cropped, see contentBox),
+// at the visible part's own proportions. Never taller than `maxHeight`.
+import { Image } from 'astro:assets';
+import { contentBox, contentRatio } from '@utils/projects';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  widths: number[];
+  sizes: string;
+  loading?: 'eager' | 'lazy';
+  maxHeight?: string;
+}
+
+const { src, alt, widths, sizes, loading = 'lazy', maxHeight = '92vh' } = Astro.props;
+const box = await contentBox(src);
+const ratio = contentRatio(src, box);
+const keepW = 1 - box.left - box.right;
+const keepH = 1 - box.top - box.bottom;
+const pct = (v: number) => `${(v * 100).toFixed(3)}%`;
+const imgStyle = [
+  `width: ${pct(1 / keepW)}`,
+  `height: ${pct(1 / keepH)}`,
+  `left: ${pct(-box.left / keepW)}`,
+  `top: ${pct(-box.top / keepH)}`,
+].join('; ');
+---
+
+<div class="crop" style={`aspect-ratio: ${ratio.toFixed(5)}; width: min(100%, calc(${maxHeight} * ${ratio.toFixed(5)}))`}>
+  <Image {src} {alt} {widths} {sizes} {loading} quality={90} style={imgStyle} />
+</div>
+
+<style>
+  .crop {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .crop :global(img) {
+    position: absolute;
+    max-width: none;
+    display: block;
+  }
+</style>

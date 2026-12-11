@@ -35,40 +35,41 @@ export function yearOf(credit?: string): string {
 export const pad = (n: number) => String(n).padStart(2, '0');
 
 /**
- * Where the book (or object) sits inside a cover photographed on black: how far in
- * from the right edge and from the bottom edge it starts, both as fractions of the
- * image WIDTH (so they can be used as CSS percentages, which are always relative to
- * width). Lets the home caption hang just under the book's bottom-right corner
- * instead of under the image's black margin.
+ * The visible part of an image photographed on black: how much black margin it has on
+ * each side, as fractions of the image height (top, bottom) and width (left, right).
+ * The layout crops these margins away, so images line up by what you actually see
+ * (the book, the page) rather than by the edges of the file. Margins under 1% are
+ * left alone, so ordinary photos are never trimmed.
  */
-export interface BookInsets { right: number; bottom: number }
-const insetCache = new Map<string, BookInsets>();
-export async function bookInsets(cover: ImageMetadata): Promise<BookInsets> {
-  const path = (cover as ImageMetadata & { fsPath?: string }).fsPath;
-  if (!path) return { right: 0, bottom: 0 };
-  if (insetCache.has(path)) return insetCache.get(path)!;
+export interface ContentBox { top: number; right: number; bottom: number; left: number }
+const boxCache = new Map<string, ContentBox>();
+export async function contentBox(img: ImageMetadata): Promise<ContentBox> {
+  const path = (img as ImageMetadata & { fsPath?: string }).fsPath;
+  const none = { top: 0, right: 0, bottom: 0, left: 0 };
+  if (!path) return none;
+  if (boxCache.has(path)) return boxCache.get(path)!;
   const sharp = (await import("sharp")).default;
   const { data, info } = await sharp(path)
-    .resize({ width: 400 })
+    .resize({ width: 800 })
     .removeAlpha()
     .greyscale()
     .raw()
     .toBuffer({ resolveWithObject: true });
   const { width: w, height: h } = info;
   const lit = (v: number) => v > 40;
-  let right = 0;
-  for (let x = w - 1; x >= 0; x--) {
-    let n = 0;
-    for (let y = 0; y < h; y++) if (lit(data[y * w + x])) n++;
-    if (n > h * 0.05) { right = (w - 1 - x) / w; break; }
-  }
-  let bottom = 0;
-  for (let y = h - 1; y >= 0; y--) {
-    let n = 0;
-    for (let x = 0; x < w; x++) if (lit(data[y * w + x])) n++;
-    if (n > w * 0.05) { bottom = (h - 1 - y) / w; break; }
-  }
-  const result = { right, bottom };
-  insetCache.set(path, result);
-  return result;
+  const rowLit = (y: number) => { let n = 0; for (let x = 0; x < w; x++) if (lit(data[y * w + x])) n++; return n > w * 0.05; };
+  const colLit = (x: number) => { let n = 0; for (let y = 0; y < h; y++) if (lit(data[y * w + x])) n++; return n > h * 0.05; };
+  let t = 0; while (t < h - 1 && !rowLit(t)) t++;
+  let b = h - 1; while (b > t && !rowLit(b)) b--;
+  let l = 0; while (l < w - 1 && !colLit(l)) l++;
+  let r = w - 1; while (r > l && !colLit(r)) r--;
+  const keep = (v: number) => (v < 0.01 ? 0 : v);
+  const box = { top: keep(t / h), bottom: keep((h - 1 - b) / h), left: keep(l / w), right: keep((w - 1 - r) / w) };
+  boxCache.set(path, box);
+  return box;
+}
+
+/** Aspect ratio (width / height) of the visible part of an image. */
+export function contentRatio(img: ImageMetadata, box: ContentBox): number {
+  return (img.width * (1 - box.left - box.right)) / (img.height * (1 - box.top - box.bottom));
 }
