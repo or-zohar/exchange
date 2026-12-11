@@ -66,10 +66,10 @@ export async function contentBox(img: ImageMetadata): Promise<ContentBox> {
   let b = h - 1; while (b > t && !rowLit(b)) b--;
   let l = 0; while (l < w - 1 && !colLit(l)) l++;
   let r = w - 1; while (r > l && !colLit(r)) r--;
-  // A little black is kept around the content (0.6% of the side) so a thin tip or a
-  // soft edge is never shaved off. Margins that end up under 1% are not cropped.
-  const PAD = 0.006;
-  const keep = (v: number) => (v - PAD < 0.01 ? 0 : v - PAD);
+  // The crop sits exactly on the content edge, so captions and neighbouring images
+  // line up with the page itself. (Thin details such as a bookmark tip are kept by
+  // the three-pixel rule above.) Margins under 1% are not cropped.
+  const keep = (v: number) => (v < 0.01 ? 0 : v);
   const box = { top: keep(t / h), bottom: keep((h - 1 - b) / h), left: keep(l / w), right: keep((w - 1 - r) / w) };
   boxCache.set(path, box);
   return box;
