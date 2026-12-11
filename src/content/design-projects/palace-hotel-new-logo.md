@@ -23,3 +23,7 @@ order: 3
 ![](../../assets/design-projects/palace-hotel-new-logo/palace-hotel-new-logo-06.jpg)
 
 ![](../../assets/design-projects/palace-hotel-new-logo/palace-hotel-new-logo-07.jpg)
+
+![](../../assets/design-projects/palace-hotel-new-logo/palace-hotel-new-logo-10.jpg)
+
+![](../../assets/design-projects/palace-hotel-new-logo/palace-hotel-new-logo-11.jpg)
