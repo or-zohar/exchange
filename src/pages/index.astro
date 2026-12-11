@@ -5,22 +5,10 @@ import portrait from '../assets/home/portrait.png';
 import { siteConfig } from '@config/site';
 import { withBase } from '@utils/url';
 import CroppedImage from '@components/CroppedImage.astro';
-import { getProjects, plainTitle, yearOf, pad } from '@utils/projects';
+import { getProjects, plainTitle, yearOf, pad, coverPlacement, coverMaxHeight } from '@utils/projects';
 
 const projects = await getProjects();
 
-// Each cover sits at its own place on the 12-column grid, so the page reads as a
-// slow, uneven scroll of images. [first column, number of columns]; the pattern repeats.
-const placements: [number, number][] = [
-  [1, 12],
-  [1, 7],
-  [7, 6],
-  [3, 8],
-  [1, 5],
-  [6, 7],
-  [2, 7],
-  [8, 5],
-];
 ---
 
 <BaseLayout title={siteConfig.title} description={siteConfig.description}>
@@ -31,7 +19,7 @@ const placements: [number, number][] = [
 
   <ol class="covers" role="list">
     {projects.map((project, i) => {
-      const [start, span] = placements[i % placements.length];
+      const [start, span] = coverPlacement(i);
       return (
         <li class="grid-12">
           <a
@@ -42,14 +30,13 @@ const placements: [number, number][] = [
             <CroppedImage
               src={project.data.cover}
               alt={plainTitle(project.data.title)}
-              widths={[600, 900, 1200, 1800, 2400]}
-              sizes={`(max-width: 700px) 100vw, ${Math.round((span / 12) * 100)}vw`}
+              slot={span / 12}
               loading={i < 2 ? 'eager' : 'lazy'}
-              maxHeight="88vh"
+              maxHeight={coverMaxHeight}
             />
             <p class="caption mono">
               <span>{pad(i + 1)}</span>
-              <span class="ltr-isolate">{plainTitle(project.data.title)}</span>
+              <span dir="auto">{plainTitle(project.data.title)}</span>
               <span class="muted">{yearOf(project.data.credit)}</span>
             </p>
           </a>

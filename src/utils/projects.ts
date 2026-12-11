@@ -56,9 +56,12 @@ export async function contentBox(img: ImageMetadata): Promise<ContentBox> {
     .raw()
     .toBuffer({ resolveWithObject: true });
   const { width: w, height: h } = info;
-  const lit = (v: number) => v > 40;
-  const rowLit = (y: number) => { let n = 0; for (let x = 0; x < w; x++) if (lit(data[y * w + x])) n++; return n > w * 0.05; };
-  const colLit = (x: number) => { let n = 0; for (let y = 0; y < h; y++) if (lit(data[y * w + x])) n++; return n > h * 0.05; };
+  // A row or column counts as background only if it is truly black: practically no
+  // pixel in it rises above 24/255. Dark areas inside a poster or photo are never
+  // pure enough to be taken for margin.
+  const lit = (v: number) => v > 24;
+  const rowLit = (y: number) => { let n = 0; for (let x = 0; x < w; x++) if (lit(data[y * w + x])) n++; return n > w * 0.005; };
+  const colLit = (x: number) => { let n = 0; for (let y = 0; y < h; y++) if (lit(data[y * w + x])) n++; return n > h * 0.005; };
   let t = 0; while (t < h - 1 && !rowLit(t)) t++;
   let b = h - 1; while (b > t && !rowLit(b)) b--;
   let l = 0; while (l < w - 1 && !colLit(l)) l++;
@@ -73,3 +76,24 @@ export async function contentBox(img: ImageMetadata): Promise<ContentBox> {
 export function contentRatio(img: ImageMetadata, box: ContentBox): number {
   return (img.width * (1 - box.left - box.right)) / (img.height * (1 - box.top - box.bottom));
 }
+
+/**
+ * Where each project's cover sits on the home page: [first column, number of columns]
+ * on the 12-column grid, by the project's position. The project page opens with the
+ * same cover at the same place and size.
+ */
+const coverPlacements: [number, number][] = [
+  [1, 12],
+  [1, 7],
+  [7, 6],
+  [3, 8],
+  [1, 5],
+  [6, 7],
+  [2, 7],
+  [8, 5],
+];
+export function coverPlacement(index: number): [number, number] {
+  return coverPlacements[index % coverPlacements.length];
+}
+/** Covers are never taller than this, on the home page and at the top of a project. */
+export const coverMaxHeight = '88vh';

@@ -2,7 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import CroppedImage from '@components/CroppedImage.astro';
 import { withBase } from '@utils/url';
-import { getProjects, projectImages, plainTitle, yearOf, pad, contentBox, contentRatio, type Project } from '@utils/projects';
+import { getProjects, projectImages, plainTitle, yearOf, pad, contentBox, contentRatio, coverPlacement, coverMaxHeight, type Project } from '@utils/projects';
 
 interface Props {
   project: Project;
@@ -43,7 +43,9 @@ while (i < images.length) {
     ]);
     i += 2;
   } else if (row.kind === 'single') {
-    rows.push([{ img: images[i], start: row.start, span: row.span }]);
+    // The first image is the cover: same place and size as on the home page.
+    const [start, span] = i === 0 ? coverPlacement(index) : [row.start, row.span];
+    rows.push([{ img: images[i], start, span }]);
     i++;
   }
 }
@@ -66,7 +68,7 @@ const descriptionParagraphs = (description ?? '').split('\n').filter(Boolean);
   <article>
     <header class="project-head grid-12">
       <p class="number mono muted">{pad(index + 1)}</p>
-      <h1 class="title ltr-isolate">{plainTitle(title)}</h1>
+      <h1 class="title" dir="auto">{plainTitle(title)}</h1>
       <div class="meta mono">
         {credit && <p>{credit.replace(/\.?\s*\d{4}\s*$/, '')}</p>}
         {yearOf(credit) && <p class="muted">{yearOf(credit)}</p>}
@@ -82,8 +84,7 @@ const descriptionParagraphs = (description ?? '').split('\n').filter(Boolean);
                 <CroppedImage
                   src={img}
                   alt={plainTitle(title)}
-                  widths={img.width > 2400 ? [600, 900, 1200, 1800, 2400, 3200] : [600, 900, 1200, 1800]}
-                  sizes="(max-width: 700px) 100vw, 50vw"
+                  slot={ratios.get(img)! / row.reduce((t, r) => t + ratios.get(r.img)!, 0)}
                   loading={r === 0 ? 'eager' : 'lazy'}
                   maxHeight="1000vh"
                 />
@@ -97,8 +98,8 @@ const descriptionParagraphs = (description ?? '').split('\n').filter(Boolean);
                 <CroppedImage
                   src={img}
                   alt={plainTitle(title)}
-                  widths={img.width > 2400 ? [600, 900, 1200, 1800, 2400, 3200] : [600, 900, 1200, 1800]}
-                  sizes={`(max-width: 700px) 100vw, ${Math.round((span / 12) * 100)}vw`}
+                  slot={span / 12}
+                  maxHeight={r === 0 ? coverMaxHeight : '92vh'}
                   loading={r === 0 ? 'eager' : 'lazy'}
                 />
               </figure>
@@ -119,7 +120,7 @@ const descriptionParagraphs = (description ?? '').split('\n').filter(Boolean);
       <a href={withBase('/')}>כל העבודות</a>
       <a class="next-link" href={withBase(`/design-projects/${next.slug}/`)}>
         <span class="muted">הבא</span>
-        <span class="display ltr-isolate">{plainTitle(next.data.title)}</span>
+        <span class="display" dir="auto">{plainTitle(next.data.title)}</span>
       </a>
     </nav>
   </article>
@@ -138,6 +139,9 @@ const descriptionParagraphs = (description ?? '').split('\n').filter(Boolean);
 
   .title {
     grid-column: 1 / span 6;
+    /* dir="auto" lets a Latin title read left to right (so "rice." keeps its full
+       stop at the end); it still sits on the right like everything else. */
+    text-align: right;
     font-family: var(--font-display);
     font-size: var(--text-title);
     line-height: 1.3;

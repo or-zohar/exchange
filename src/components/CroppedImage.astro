@@ -1,19 +1,24 @@
 ---
 // Shows only the visible part of an image (its black margins cropped, see contentBox),
 // at the visible part's own proportions. Never taller than `maxHeight`.
+//
+// Sharpness: the browser picks which file size to download from `sizes`. Because the
+// cropped image is drawn larger than its box (the hidden margins are still part of
+// it), `sizes` is scaled up by the same factor, and the largest file offered is the
+// original itself, so nothing is ever stretched beyond its real resolution.
 import { Image } from 'astro:assets';
 import { contentBox, contentRatio } from '@utils/projects';
 
 interface Props {
   src: ImageMetadata;
   alt: string;
-  widths: number[];
-  sizes: string;
+  /** Share of the viewport width the box takes on wide screens (0–1). */
+  slot: number;
   loading?: 'eager' | 'lazy';
   maxHeight?: string;
 }
 
-const { src, alt, widths, sizes, loading = 'lazy', maxHeight = '92vh' } = Astro.props;
+const { src, alt, slot, loading = 'lazy', maxHeight = '92vh' } = Astro.props;
 const box = await contentBox(src);
 const ratio = contentRatio(src, box);
 const keepW = 1 - box.left - box.right;
@@ -25,10 +30,14 @@ const imgStyle = [
   `left: ${pct(-box.left / keepW)}`,
   `top: ${pct(-box.top / keepH)}`,
 ].join('; ');
+
+const widths = [...new Set([640, 960, 1280, 1600, 2000, 2400, 3000, 3600, 4200].filter(w => w < src.width).concat(src.width))];
+const vw = (v: number) => `${Math.ceil(v)}vw`;
+const sizes = `(max-width: 700px) ${vw(100 / keepW)}, ${vw((slot * 100) / keepW)}`;
 ---
 
 <div class="crop" style={`aspect-ratio: ${ratio.toFixed(5)}; width: min(100%, calc(${maxHeight} * ${ratio.toFixed(5)}))`}>
-  <Image {src} {alt} {widths} {sizes} {loading} quality={90} style={imgStyle} />
+  <Image {src} {alt} {widths} {sizes} {loading} quality={95} style={imgStyle} />
 </div>
 
 <style>
