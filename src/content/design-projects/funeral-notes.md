@@ -1,6 +1,6 @@
 ---
 title: "Funeral notes, \"The Stranger\" - Albert Camus"
-description: "זין של צילומים שצולמו בהלוויה של בן משפחה, כדרך לברוח מהרגע ולהתנתק ממנו, לצד ציטוטים מתוך \"הזר\" של אלבר קאמי."
+description: "פנזין צילומים שצולמו בהלוויה של קרוב משפחה, כדרך לברוח מהרגע ולהתנתק ממנו, לצד ציטוטים מתוך \"הזר\" של אלבר קאמי."
 credit: "בהנחיית קרן זלץ. 2026"
 tags: []
 cover: "../../assets/design-projects/funeral-notes/funeral-notes-01.jpg"
