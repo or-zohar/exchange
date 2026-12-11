@@ -185,11 +185,14 @@ const descriptionParagraphs = (description ?? '').split('\n').filter(Boolean);
     padding-block: 96px;
   }
 
+  /* 20% smaller than the large size. Paragraphs follow each other with no extra
+     space, so every line in the description is the same distance apart. */
   .description .display {
     grid-column: 4 / span 7;
+    font-size: calc(var(--text-large) * 0.8);
     display: flex;
     flex-direction: column;
-    gap: 0.8em;
+    gap: 0;
   }
 
   .next {
