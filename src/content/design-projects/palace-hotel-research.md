@@ -1,7 +1,7 @@
 ---
 title: "PALACE HOTEL research"
-description: "מחקר על הרקע של מלון פאלאס האגדי בירושלים, כחלק מפרויקט מיתוג מחדש.\nסטודיו 02 בהנחיית שרון אתגר."
-credit: "בהנחיית שרון אתגר. 2026"
+description: "מחקר על הרקע של מלון פאלאס האגדי בירושלים, כחלק מפרויקט מיתוג מחדש."
+credit: "סטודיו 02 בהנחיית שרון אתגר. 2026"
 tags: []
 cover: "../../assets/design-projects/palace-hotel-research/palace-hotel-research-01.jpg"
 featured: true

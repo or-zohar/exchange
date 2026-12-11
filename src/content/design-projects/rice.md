@@ -1,7 +1,7 @@
 ---
 title: "\"rice.\""
-description: "חוברת הדרכה להכנת אורז מושלם צעד אחר צעד.\nסטודיו 01 בהנחיית דן עוזרי."
-credit: "בהנחיית דן עוזרי. 2026"
+description: "חוברת הדרכה להכנת אורז מושלם צעד אחר צעד."
+credit: "סטודיו 01 בהנחיית דן עוזרי. 2026"
 tags: []
 cover: "../../assets/design-projects/rice/rice-01.jpg"
 featured: true
