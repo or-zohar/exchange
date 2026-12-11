@@ -23,10 +23,14 @@
 /* ===== DESIGN TOKENS ===== */
 
 :root {
-  --color-bg: #f4f2ed;
-  --color-text: #1f1f1f;
-  --color-muted: #77746e;
-  --color-rule: #d9d5cc;
+  /* Pure black, the same as the black backgrounds in the book photos (sRGB 0,0,0),
+     so their edges disappear into the page. */
+  --color-bg: #000000;
+  --color-text: #e8e5de;
+  --color-muted: #8c887f;
+  --color-rule: #2a2a2a;
+
+  color-scheme: dark;
 
   --font-mono: 'The Basics Mono', ui-monospace, Menlo, monospace;
   --font-display: 'FrankG', 'Times New Roman', serif;
